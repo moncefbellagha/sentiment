@@ -1,0 +1,284 @@
+{
+  "QNB": {
+    "2026-03-19": {
+      "avg_score": 0.3,
+      "label": "positif",
+      "article_count": 1,
+      "positive_count": 1,
+      "negative_count": 0,
+      "neutral_count": 0,
+      "articles": [
+        {
+          "title": "Le pari gagnant du redressement stratégique de QNB Tunisia en 2025",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/le-pari-gagnant-du-redressement-strategique-de-qnb-tunisia-en-2025_60553",
+          "score": 0.3,
+          "label": "positif",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 2500
+        }
+      ]
+    }
+  },
+  "GENERAL": {
+    "2026-03-19": {
+      "avg_score": -0.05,
+      "label": "neutre",
+      "article_count": 3,
+      "positive_count": 1,
+      "negative_count": 2,
+      "neutral_count": 0,
+      "articles": [
+        {
+          "title": "Jusqu'à 15 mille dollars de caution pour les Tunisiens souhaitant entrer aux États-Unis",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/jusqu-a-15-mille-dollars-de-caution-pour-les-tunisiens-souhaitant-entrer-aux-etats-unis_60552",
+          "score": -0.4,
+          "label": "très négatif",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 2500
+        },
+        {
+          "title": "Le Brent atteint 116 dollars après les attaques sur les infrastructures énergétiques du Qatar",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/le-brent-atteint-116 dollars-apres-les-attaques-sur-les-infrastructures-energetiques-du-qatar_60551",
+          "score": 0.429,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 2500
+        },
+        {
+          "title": "La Fed décide de maintenir ses taux inchangés",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/la-fed-decide-de-maintenir-ses-taux-inchanges_60548",
+          "score": -0.178,
+          "label": "négatif",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 2500
+        }
+      ]
+    },
+    "2026-03-18": {
+      "avg_score": 0.123,
+      "label": "positif",
+      "article_count": 5,
+      "positive_count": 3,
+      "negative_count": 2,
+      "neutral_count": 0,
+      "articles": [
+        {
+          "title": "La Libye découvre un vaste gisement de gaz offshore en Méditerranée",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/la-libye-decouvre-un-vaste-gisement-de-gaz-offshore-en-mediterranee_60526",
+          "score": -0.2,
+          "label": "négatif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        },
+        {
+          "title": "Les Startups africaines lèvent 272 millions de dollars en février 2026",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/les-startups-africaines-levent-272-millions-de-dollars-en-fevrier-2026_60521",
+          "score": 0.429,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        },
+        {
+          "title": "Mutation du marché automobile tunisien : De l'hégémonie européenne à l'ère de la technologie chinoise et de l'électrification (1/6)",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/mutation-du-marche-automobile-tunisien-de-l-hegemonie-europeenne-a-l-ere-de-la-technologie-chinoise-et-de-l-electrification-16_60520",
+          "score": -0.5,
+          "label": "très négatif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        },
+        {
+          "title": "L’Algérie lance l’exploitation d’un gisement de zinc et de plomb parmi les plus riches du monde",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/lalgerie-lance-lexploitation-dun-gisement-de-zinc-et-de-plomb-parmi-les-plus-riches-du-monde_60519",
+          "score": 0.6,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        },
+        {
+          "title": "Bank Al-Maghrib maintient inchangé son taux directeur à 2,25 %",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/bank-al-maghrib-maintient-inchange-son-taux-directeur-a-2-25-_60518",
+          "score": 0.286,
+          "label": "positif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        }
+      ]
+    },
+    "2026-03-17": {
+      "avg_score": 0.571,
+      "label": "très positif",
+      "article_count": 5,
+      "positive_count": 4,
+      "negative_count": 0,
+      "neutral_count": 1,
+      "articles": [
+        {
+          "title": "L'Égypte et Maroc dominent le développement hôtelier en Afrique",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/l-egypte-et-maroc-dominent-le-developpement-hotelier-en-afrique_60494",
+          "score": 0.6,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-17",
+          "text_length": 2500
+        },
+        {
+          "title": "La SITEX placée sous règlement judiciaire pour éviter le naufrage",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/la-sitex-placee-sous-reglement-judiciaire-pour-eviter-le-naufrage_60489",
+          "score": -0.077,
+          "label": "neutre",
+          "language": "fr",
+          "date": "2026-03-17",
+          "text_length": 2500
+        },
+        {
+          "title": "La circulation fiduciaire franchit le cap historique des 28 milliards de dinars",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/la-circulation-fiduciaire-franchit-le-cap-historique-des-28-milliards-de-dinars_60488",
+          "score": 0.333,
+          "label": "positif",
+          "language": "fr",
+          "date": "2026-03-17",
+          "text_length": 2465
+        },
+        {
+          "title": "La Tunisie, 7ème pays africain le plus favorable à l’innovation en 2026",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/la-tunisie-7eme-pays-africain-le-plus-favorable-a-linnovation-en-2026_60487",
+          "score": 1.0,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-17",
+          "text_length": 2500
+        },
+        {
+          "title": "Forbes : Les 100 entreprises les plus valorisées de la région MENA en 2026",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/forbes-les-100-entreprises-les-plus-valorisees-de-la-region-mena-en-2026_60486",
+          "score": 1.0,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-17",
+          "text_length": 2241
+        }
+      ]
+    }
+  },
+  "AMEN BANK": {
+    "2026-03-19": {
+      "avg_score": 1.0,
+      "label": "très positif",
+      "article_count": 1,
+      "positive_count": 1,
+      "negative_count": 0,
+      "neutral_count": 0,
+      "articles": [
+        {
+          "title": "Amen Bank émet un emprunt obligataire subordonné de 60 millions de dinars",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/amen-bank-emet-un-emprunt-obligataire-subordonne-de-60-millions-de-dinars_60550",
+          "score": 1.0,
+          "label": "très positif",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 1380
+        }
+      ]
+    }
+  },
+  "TUNINDEX": {
+    "2026-03-19": {
+      "avg_score": 0.0,
+      "label": "neutre",
+      "article_count": 2,
+      "positive_count": 0,
+      "negative_count": 0,
+      "neutral_count": 2,
+      "articles": [
+        {
+          "title": "TUNINDEX",
+          "source": "irbe7_news",
+          "link": "https://irbe7.com/actifs/TUNINDEX/TN0009050014",
+          "score": 0.0,
+          "label": "neutre",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 9
+        },
+        {
+          "title": "TUNINDEX20",
+          "source": "irbe7_news",
+          "link": "https://irbe7.com/actifs/TUNINDEX20/TN0009050287",
+          "score": 0.0,
+          "label": "neutre",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 11
+        }
+      ]
+    }
+  },
+  "MONOPRIX": {
+    "2026-03-19": {
+      "avg_score": 0.0,
+      "label": "neutre",
+      "article_count": 1,
+      "positive_count": 0,
+      "negative_count": 0,
+      "neutral_count": 1,
+      "articles": [
+        {
+          "title": "MONOPRIX",
+          "source": "irbe7_news",
+          "link": "https://irbe7.com/actifs/MONOPRIX/TN0001000108",
+          "score": 0.0,
+          "label": "neutre",
+          "language": "fr",
+          "date": "2026-03-19",
+          "text_length": 9
+        }
+      ]
+    }
+  },
+  "BIAT": {
+    "2026-03-18": {
+      "avg_score": 0.333,
+      "label": "positif",
+      "article_count": 1,
+      "positive_count": 1,
+      "negative_count": 0,
+      "neutral_count": 0,
+      "articles": [
+        {
+          "title": "Le Japon investit 37 millions de dinars dans un projet solaire à Gabès",
+          "source": "ilboursa",
+          "link": "https://www.ilboursa.com/marches/le-japon-investit-37-millions-de-dinars-dans-un-projet-solaire-a-gabes_60529",
+          "score": 0.333,
+          "label": "positif",
+          "language": "fr",
+          "date": "2026-03-18",
+          "text_length": 2500
+        }
+      ]
+    }
+  }
+}
