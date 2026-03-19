@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bourse Tunis — Sentiment Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #111418;
+    --bg3: #181d23;
+    --border: #232a33;
+    --text: #d4dde6;
+    --text-dim: #5a6878;
+    --gold: #d4a843;
+    --gold2: #f0c96b;
+    --green: #27c97b;
+    --red: #e8455a;
+    --blue: #4a9eff;
+    --purple: #a066ff;
+    --card-radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold2);
+    line-height: 1.3;
+  }
+  .logo-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .header-meta {
+    font-size: 11px; color: var(--text-dim); text-align: right;
+  }
+  .live-dot {
+    display: inline-block; width: 7px; height: 7px;
+    background: var(--green); border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  /* ── Layout ── */
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--gold); }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+  }
+  .stat-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--gold2); margin: 6px 0 2px; }
+  .stat-sub { font-size: 11px; color: var(--text-dim); }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 24px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { opacity: 0.5; font-size: 9px; }
+
+  /* ── Company heatmap ── */
+  .company-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .company-tile {
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+  }
+  .company-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .company-tile.very-positive { background: rgba(39,201,123,0.15); border-color: rgba(39,201,123,0.4); }
+  .company-tile.positive      { background: rgba(39,201,123,0.07); border-color: rgba(39,201,123,0.2); }
+  .company-tile.neutral       { background: rgba(90,104,120,0.12); border-color: rgba(90,104,120,0.3); }
+  .company-tile.negative      { background: rgba(232,69,90,0.07);  border-color: rgba(232,69,90,0.2); }
+  .company-tile.very-negative { background: rgba(232,69,90,0.15);  border-color: rgba(232,69,90,0.4); }
+
+  .tile-ticker { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 1px; }
+  .tile-score {
+    font-size: 28px; font-weight: 700; margin: 8px 0 4px;
+  }
+  .very-positive .tile-score, .positive .tile-score { color: var(--green); }
+  .neutral .tile-score { color: var(--text-dim); }
+  .negative .tile-score, .very-negative .tile-score { color: var(--red); }
+
+  .tile-label { font-size: 10px; color: var(--text-dim); }
+  .tile-count {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(0,0,0,0.3); border-radius: 4px;
+    font-size: 10px; padding: 2px 6px; color: var(--text-dim);
+  }
+  .tile-bar {
+    height: 3px; border-radius: 2px; margin-top: 10px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .tile-bar-fill {
+    height: 100%; border-radius: 2px;
+    transition: width 1s ease;
+  }
+  .very-positive .tile-bar-fill, .positive .tile-bar-fill { background: var(--green); }
+  .neutral .tile-bar-fill { background: var(--text-dim); }
+  .negative .tile-bar-fill, .very-negative .tile-bar-fill { background: var(--red); }
+
+  /* ── Articles lists ── */
+  .article-list { display: flex; flex-direction: column; gap: 10px; }
+  .article-item {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    border-left: 3px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+  }
+  .article-item:hover { background: var(--bg); }
+  .article-item.pos { border-left-color: var(--green); }
+  .article-item.neg { border-left-color: var(--red); }
+
+  .art-title {
+    font-size: 12px; color: var(--text); line-height: 1.5;
+    margin-bottom: 6px;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .art-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .art-source {
+    font-size: 10px; color: var(--gold); background: rgba(212,168,67,0.1);
+    border-radius: 3px; padding: 2px 7px; letter-spacing: 1px;
+  }
+  .art-score {
+    font-size: 11px; font-weight: 700;
+  }
+  .art-score.pos { color: var(--green); }
+  .art-score.neg { color: var(--red); }
+  .art-lang {
+    font-size: 9px; color: var(--text-dim);
+    background: var(--bg2); border-radius: 3px; padding: 2px 6px;
+  }
+
+  /* ── Source donuts ── */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; }
+  .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Gauge ── */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .gauge-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+  .gauge-value { font-size: 36px; font-weight: 700; }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: flex; gap: 8px; margin-bottom: 20px; align-items: center;
+  }
+  .btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 1px;
+    padding: 8px 16px; border-radius: 6px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover, .btn.active {
+    background: var(--gold); color: var(--bg); border-color: var(--gold);
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; max-width: 560px; width: 90%;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 14px; font-weight: 700; color: var(--gold2);
+    letter-spacing: 2px; margin-bottom: 20px;
+  }
+  .modal-close {
+    float: right; cursor: pointer; color: var(--text-dim); font-size: 18px;
+    background: none; border: none; color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .main { padding: 16px; }
+    header { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🇹🇳</div>
+    <div>
+      <div class="logo-text">Bourse de Tunis</div>
+      <div class="logo-sub">Sentiment Intelligence Dashboard</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div><span class="live-dot"></span>Données en temps réel</div>
+    <div id="last-update" style="margin-top:4px">—</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Articles analysés</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-sub">aujourd'hui</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Entreprises détectées</div>
+      <div class="stat-value" id="stat-companies">—</div>
+      <div class="stat-sub">tickers BVMT</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sentiment moyen</div>
+      <div class="stat-value" id="stat-avg">—</div>
+      <div class="stat-sub" id="stat-avg-label">marché global</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sources actives</div>
+      <div class="stat-value" id="stat-sources">3</div>
+      <div class="stat-sub">tustex · irbe7 · ilboursa</div>
+    </div>
+  </div>
+
+  <!-- Company heatmap -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">
+      📊 Heatmap de sentiment par entreprise
+      <span>score agrégé quotidien · [-1.0 négatif → +1.0 positif]</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" onclick="filterCompanies('all')">Tous</button>
+      <button class="btn" onclick="filterCompanies('positive')">Positifs</button>
+      <button class="btn" onclick="filterCompanies('negative')">Négatifs</button>
+      <button class="btn" onclick="filterCompanies('neutral')">Neutres</button>
+    </div>
+    <div class="company-grid" id="company-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="grid-3">
+    <!-- Bar chart -->
+    <div class="card">
+      <div class="card-title">📈 Scores par entreprise</div>
+      <canvas id="bar-chart" height="220"></canvas>
+    </div>
+
+    <!-- Source donut -->
+    <div class="card">
+      <div class="card-title">🔗 Sources</div>
+      <div class="donut-wrap">
+        <canvas id="source-chart" width="140" height="140" style="flex-shrink:0"></canvas>
+        <div class="donut-legend" id="source-legend"></div>
+      </div>
+    </div>
+
+    <!-- Language donut -->
+    <div class="card">
+      <div class="card-title">🌐 Langues</div>
+      <div class="donut-wrap">
+        <canvas id="lang-chart" width="140" height="140" style="flex-shrink:0"></canvas>
+        <div class="donut-legend" id="lang-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Articles row -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🟢 Articles les plus positifs</div>
+      <div class="article-list" id="top-positive"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔴 Articles les plus négatifs</div>
+      <div class="article-list" id="top-negative"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal for company detail -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// Embedded demo data (replace with fetch('./output/dashboard_data.json') in production)
+// ──────────────────────────────────────────────
+const DEMO_DATA = {
+  "generated_at": new Date().toISOString(),
+  "total_articles": 8,
+  "sources": { "tustex": 3, "ilboursa": 3, "irbe7": 2 },
+  "languages": { "fr": 6, "ar": 2 },
+  "company_summary": [
+    { "company": "ZITOUNA",  "score": 1.0,   "label": "très positif",  "count": 1 },
+    { "company": "BIAT",     "score": 0.343, "label": "positif",        "count": 3 },
+    { "company": "SFBT",     "score": 0.333, "label": "positif",        "count": 1 },
+    { "company": "BT",       "score": 0.333, "label": "positif",        "count": 1 },
+    { "company": "TUNISAIR", "score": 0.0,   "label": "neutre",         "count": 1 },
+    { "company": "BNA",      "score": 0.0,   "label": "neutre",         "count": 1 },
+    { "company": "POULINA",  "score": -0.333,"label": "négatif",        "count": 1 },
+    { "company": "ATTIJARI", "score": -0.459,"label": "très négatif",   "count": 1 },
+    { "company": "STB",      "score": -1.0,  "label": "très négatif",   "count": 1 },
+  ],
+  "top_positive": [
+    { "title": "ارتفاع ملحوظ في أسهم بنك الزيتونة بعد نتائج إيجابية", "source": "irbe7", "score": 1.0, "link": "https://irbe7.com/actualites/articles", "language": "ar" },
+    { "title": "BIAT enregistre une forte hausse de ses bénéfices nets au premier trimestre", "source": "tustex", "score": 0.487, "link": "https://www.tustex.com/bourse-tunis", "language": "fr" },
+    { "title": "SFBT : solide performance et reprise de la croissance", "source": "ilboursa", "score": 0.333, "link": "https://www.ilboursa.com/marches/actualites_bourse_tunis", "language": "fr" },
+  ],
+  "top_negative": [
+    { "title": "STB : recul des résultats trimestriels face aux tensions du marché", "source": "ilboursa", "score": -1.0, "link": "https://www.ilboursa.com/marches/actualites_bourse_tunis", "language": "fr" },
+    { "title": "Attijari Bank يحقق أرباحاً قياسية في الربع الثالث", "source": "irbe7", "score": -0.459, "link": "https://irbe7.com/actualites/articles", "language": "ar" },
+    { "title": "Poulina Group annonce une expansion régionale et des contrats prometteurs", "source": "tustex", "score": -0.333, "link": "https://www.tustex.com/bourse-tunis", "language": "fr" },
+  ],
+  "aggregated": {}
+};
+
+// ──────────────────────────────────────────────
+// Helpers
+// ──────────────────────────────────────────────
+function scoreClass(score) {
+  if (score >= 0.35)  return 'very-positive';
+  if (score >= 0.1)   return 'positive';
+  if (score <= -0.35) return 'very-negative';
+  if (score <= -0.1)  return 'negative';
+  return 'neutral';
+}
+
+function scoreColor(score) {
+  if (score > 0.1)  return getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
+  if (score < -0.1) return getComputedStyle(document.documentElement).getPropertyValue('--red').trim();
+  return getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
+}
+
+function barWidth(score) {
+  return Math.round(((score + 1) / 2) * 100);
+}
+
+// ──────────────────────────────────────────────
+// Load & render
+// ──────────────────────────────────────────────
+async function loadData() {
+  let data = DEMO_DATA;
+  try {
+    const res = await fetch('./output/dashboard_data.json');
+    if (res.ok) data = await res.json();
+  } catch(e) { /* use demo */ }
+  return data;
+}
+
+let allCompanies = [];
+let currentFilter = 'all';
+
+async function init() {
+  const data = await loadData();
+
+  // Header
+  document.getElementById('last-update').textContent =
+    'Mis à jour: ' + new Date(data.generated_at).toLocaleString('fr-TN');
+
+  // Stats
+  document.getElementById('stat-total').textContent = data.total_articles;
+  document.getElementById('stat-companies').textContent = data.company_summary.length;
+  const avgScore = data.company_summary.reduce((a,c) => a + c.score, 0) / (data.company_summary.length || 1);
+  const avgEl = document.getElementById('stat-avg');
+  avgEl.textContent = (avgScore >= 0 ? '+' : '') + avgScore.toFixed(2);
+  avgEl.style.color = scoreColor(avgScore);
+
+  // Store companies globally
+  allCompanies = data.company_summary;
+
+  // Heatmap
+  renderHeatmap(allCompanies);
+
+  // Bar chart
+  renderBarChart(data.company_summary);
+
+  // Donut charts
+  renderDonut('source-chart', 'source-legend', data.sources,
+    ['#d4a843','#4a9eff','#a066ff']);
+  renderDonut('lang-chart', 'lang-legend',
+    { 'Français': data.languages.fr, 'Arabe': data.languages.ar },
+    ['#27c97b','#e8455a']);
+
+  // Articles
+  renderArticles('top-positive', data.top_positive, true);
+  renderArticles('top-negative', data.top_negative, false);
+}
+
+function renderHeatmap(companies) {
+  const grid = document.getElementById('company-grid');
+  grid.innerHTML = '';
+  const filtered = currentFilter === 'all' ? companies
+    : currentFilter === 'positive' ? companies.filter(c => c.score > 0.1)
+    : currentFilter === 'negative' ? companies.filter(c => c.score < -0.1)
+    : companies.filter(c => c.score >= -0.1 && c.score <= 0.1);
+
+  filtered.forEach(c => {
+    const cls = scoreClass(c.score);
+    const w = barWidth(c.score);
+    const tile = document.createElement('div');
+    tile.className = `company-tile ${cls}`;
+    tile.innerHTML = `
+      <span class="tile-count">${c.count} art.</span>
+      <div class="tile-ticker">${c.company}</div>
+      <div class="tile-score">${c.score >= 0 ? '+' : ''}${c.score.toFixed(2)}</div>
+      <div class="tile-label">${c.label}</div>
+      <div class="tile-bar"><div class="tile-bar-fill" style="width:${w}%"></div></div>
+    `;
+    tile.onclick = () => openModal(c);
+    grid.appendChild(tile);
+  });
+}
+
+function filterCompanies(type) {
+  currentFilter = type;
+  document.querySelectorAll('.toolbar .btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderHeatmap(allCompanies);
+}
+
+function renderBarChart(companies) {
+  const ctx = document.getElementById('bar-chart').getContext('2d');
+  const labels = companies.map(c => c.company);
+  const scores = companies.map(c => c.score);
+  const colors = scores.map(s => s > 0.1 ? '#27c97b33' : s < -0.1 ? '#e8455a33' : '#5a687833');
+  const borders = scores.map(s => s > 0.1 ? '#27c97b' : s < -0.1 ? '#e8455a' : '#5a6878');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data: scores,
+        backgroundColor: colors,
+        borderColor: borders,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#5a6878', font: { family: 'Space Mono', size: 10 } },
+          grid: { color: '#232a33' }
+        },
+        y: {
+          min: -1.1, max: 1.1,
+          ticks: { color: '#5a6878', font: { family: 'Space Mono', size: 10 } },
+          grid: { color: '#232a33' }
+        }
+      }
+    }
+  });
+}
+
+function renderDonut(canvasId, legendId, dataObj, colors) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const labels = Object.keys(dataObj);
+  const values = Object.values(dataObj);
+  const legend = document.getElementById(legendId);
+
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors.map(c => c + '55'),
+        borderColor: colors,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      cutout: '68%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  legend.innerHTML = labels.map((l, i) => `
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${colors[i]}"></span>
+      <span>${l}: <b>${values[i]}</b></span>
+    </div>`).join('');
+}
+
+function renderArticles(containerId, articles, isPositive) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = articles.map(a => {
+    const cls = isPositive ? 'pos' : 'neg';
+    const scoreLabel = (a.score >= 0 ? '+' : '') + a.score.toFixed(2);
+    const dir = a.language === 'ar' ? 'rtl' : 'ltr';
+    return `
+      <a class="article-item ${cls}" href="${a.link}" target="_blank">
+        <div class="art-title" dir="${dir}">${a.title}</div>
+        <div class="art-meta">
+          <span class="art-source">${a.source}</span>
+          <span class="art-score ${cls}">${scoreLabel}</span>
+          <span class="art-lang">${a.language === 'ar' ? '🇸🇦 AR' : '🇫🇷 FR'}</span>
+        </div>
+      </a>`;
+  }).join('');
+}
+
+// ── Modal ──
+function openModal(company) {
+  document.getElementById('modal-title').textContent = `${company.company} — Détail sentiment`;
+  document.getElementById('modal-content').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-size:40px;font-weight:700;color:${scoreColor(company.score)}">
+        ${company.score >= 0 ? '+' : ''}${company.score.toFixed(3)}
+      </div>
+      <div style="font-size:12px;color:var(--text-dim)">${company.label} · ${company.count} article(s) analysé(s)</div>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase">
+      Interprétation
+    </div>
+    <div style="font-size:13px;line-height:1.7;color:var(--text)">
+      ${interpretScore(company.score, company.company)}
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay') || !e.target.closest) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+function interpretScore(score, company) {
+  if (score >= 0.5)
+    return `Les actualités concernant <b>${company}</b> sont très favorables. Les articles analysés font ressortir des signaux de croissance, de bénéfices élevés ou de bonnes performances.`;
+  if (score >= 0.1)
+    return `Le sentiment autour de <b>${company}</b> est globalement positif. Les nouvelles récentes sont encourageantes mais sans excès marqué.`;
+  if (score <= -0.5)
+    return `Attention : les actualités sur <b>${company}</b> sont très négatives. On relève des signaux de difficultés, de pertes ou de crises potentielles.`;
+  if (score <= -0.1)
+    return `Le sentiment autour de <b>${company}</b> penche vers le négatif. Des incertitudes ou résultats décevants ont été détectés dans les articles récents.`;
+  return `Le sentiment autour de <b>${company}</b> est neutre ou mixte. Les articles ne dégagent pas de tendance claire positive ou négative.`;
+}
+
+// ── Start ──
+init();
+</script>
+</body>
+</html>
